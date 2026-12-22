@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171512">
+  <title>Noor Deal | SnapStore</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    [hidden] { display: none !important; }
+    .snap-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 18px; background: rgba(15,14,12,.68); backdrop-filter: blur(5px); }
+    .snap-panel { position: relative; width: min(560px, 100%); max-height: min(82vh, 760px); overflow: auto; padding: clamp(22px,4vw,36px); background: #f7f4ee; color: #211e19; box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+    .snap-panel h2 { margin: 0 0 20px; font-family: Georgia,serif; font-size: clamp(28px,5vw,42px); font-weight: 400; }
+    .snap-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: inherit; font-size: 30px; cursor: pointer; }
+    .snap-cart-list { display: grid; gap: 14px; }
+    .snap-cart-item { display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #ded8ce; }
+    .snap-cart-thumb,.snap-product-thumb { display: grid; place-items: center; overflow: hidden; background: #e9e4da; color: #625b50; }
+    .snap-cart-thumb { width: 76px; height: 82px; }
+    .snap-cart-thumb img,.snap-product-thumb img,.snap-detail-image img { width: 100%; height: 100%; object-fit: cover; }
+    .snap-cart-item h3 { margin: 0 0 5px; font-size: 15px; }
+    .snap-cart-item p { margin: 0 0 8px; font-size: 13px; }
+    .snap-qty { display: inline-flex; align-items: center; gap: 12px; }
+    .snap-qty button,.snap-remove { border: 1px solid #c9c1b5; background: transparent; padding: 4px 9px; cursor: pointer; }
+    .snap-remove { border: 0; font-size: 20px; }
+    .snap-cart-summary { display: flex; justify-content: space-between; padding: 18px 0; margin-top: 8px; border-top: 1px solid #bfb7aa; font-weight: 600; }
+    .snap-note { color: #756d61; font-size: 13px; line-height: 1.5; }
+    .snap-product-grid-image { display: block; width: 100%; aspect-ratio: 4/4.6; border: 0; padding: 0; cursor: pointer; }
+    .snap-product-grid-image img { width: 100%; height: 100%; object-fit: cover; }
+    .snap-product-grid-image .snap-product-thumb { width: 100%; height: 100%; font-family: Georgia,serif; font-size: 32px; }
+    .snap-empty { padding: 34px 16px; text-align: center; color: #756d61; }
+    .snap-auth-switch { display: flex; gap: 10px; margin: 0 0 18px; }
+    .snap-auth-switch button { border: 1px solid #c9c1b5; background: transparent; padding: 9px 14px; cursor: pointer; }
+    .snap-auth-switch button.active { background: #211e19; color: #fff; border-color: #211e19; }
+    .snap-status { min-height: 22px; margin-top: 12px; font-size: 13px; }
+    .snap-status.error { color: #a42d25; }
+    .snap-status.success { color: #28613c; }
+    .snap-detail-image { width: 100%; height: min(42vh,360px); margin-bottom: 18px; background: #e9e4da; display: grid; place-items: center; overflow: hidden; }
+    .snap-detail-image img { object-fit: contain; }
+    .snap-action { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 20px; border: 0; background: #211e19; color: #fff; letter-spacing: .08em; font-size: 12px; cursor: pointer; }
+    .snap-action:disabled { opacity: .55; cursor: not-allowed; }
+    @media (max-width: 520px) { .snap-cart-item { grid-template-columns: 62px 1fr auto; gap: 10px; } .snap-cart-thumb { width: 62px; height: 70px; } }
+
+    /* Seller dashboard — shares Noor Deal's ivory, charcoal and gold palette. */
+    .seller-dashboard { min-height: 75vh; padding: clamp(24px,5vw,64px) clamp(18px,5vw,6.5%); background: var(--paper, #f7f4ee); color: var(--ink, #211e19); }
+    .dashboard-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:32px; }
+    .dashboard-heading h1 { margin:8px 0 0; font:400 clamp(32px,5vw,52px)/1.05 Georgia,serif; }
+    .dashboard-heading h1 em { font-weight:400; }
+    .dashboard-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .dashboard-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:28px; align-items:start; }
+    .dashboard-nav { display:grid; gap:8px; padding:12px; border:1px solid #ded8ce; background:#fbf9f5; }
+    .dashboard-nav button { width:100%; text-align:left; padding:13px 14px; border:0; background:transparent; color:inherit; cursor:pointer; letter-spacing:.04em; }
+    .dashboard-nav button[aria-current="page"] { background:#211e19; color:#fff; }
+    .dashboard-content { min-width:0; }
+    .dashboard-panel { padding:clamp(18px,3vw,30px); border:1px solid #ded8ce; background:#fbf9f5; }
+    .dashboard-panel h2 { margin:0 0 8px; font:400 clamp(24px,3vw,34px) Georgia,serif; }
+    .dashboard-muted { color:#756d61; font-size:13px; line-height:1.6; }
+    .dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+    .dashboard-stat { padding:20px; border:1px solid #ded8ce; background:#fbf9f5; }
+    .dashboard-stat span { display:block; color:#756d61; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .dashboard-stat strong { display:block; margin-top:12px; font:400 34px Georgia,serif; }
+    .dashboard-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:22px; }
+    .dashboard-field { display:grid; gap:7px; min-width:0; }
+    .dashboard-field.full { grid-column:1/-1; }
+    .dashboard-field label { font-size:12px; letter-spacing:.06em; }
+    .dashboard-field input,.dashboard-field textarea { width:100%; min-height:44px; padding:12px; border:1px solid #c9c1b5; border-radius:0; background:#fffdfa; color:#211e19; font:inherit; }
+    .dashboard-field textarea { min-height:100px; resize:vertical; }
+    .dashboard-field input:focus,.dashboard-field textarea:focus { outline:1px solid #9a8050; border-color:#9a8050; }
+    .dashboard-upload { padding:18px; border:1px dashed #bfb7aa; background:#f7f4ee; }
+    .dashboard-upload input { border:0; padding:8px 0; background:transparent; }
+    .dashboard-form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; grid-column:1/-1; }
+    .dashboard-product-list { display:grid; gap:12px; margin-top:22px; }
+    .dashboard-product-row { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid #ded8ce; }
+    .dashboard-product-row img,.dashboard-product-placeholder { width:72px; height:76px; object-fit:cover; background:#e9e4da; display:grid; place-items:center; color:#625b50; }
+    .dashboard-product-row h3 { margin:0 0 5px; font-size:15px; }
+    .dashboard-product-row p { margin:0; color:#756d61; font-size:13px; }
+    .dashboard-row-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .dashboard-row-actions button,.dashboard-secondary { border:1px solid #c9c1b5; background:transparent; color:#211e19; padding:9px 12px; cursor:pointer; }
+    .dashboard-status { min-height:20px; margin:12px 0 0; font-size:13px; }
+    @media(max-width:760px) {
+      .dashboard-layout { grid-template-columns:1fr; }
+      .dashboard-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .dashboard-stats { grid-template-columns:1fr; }
+    }
+    @media(max-width:520px) {
+      .dashboard-heading { align-items:flex-start; flex-direction:column; }
+      .dashboard-form { grid-template-columns:1fr; }
+      .dashboard-field.full,.dashboard-form-actions { grid-column:auto; }
+      .dashboard-product-row { grid-template-columns:58px minmax(0,1fr); }
+      .dashboard-product-row img,.dashboard-product-placeholder { width:58px; height:64px; }
+      .dashboard-row-actions { grid-column:2; }
+    }
+
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="snap-ghost" viewBox="0 0 24 24"><path d="M12 2.5c-3.6 0-6 2.7-6 6.3V19c0 .8.9 1.2 1.5.7l1.2-1.1 1.4 1.3c.5.5 1.3.5 1.8 0l.1-.1.1.1c.5.5 1.3.5 1.8 0l1.4-1.3 1.2 1.1c.6.5 1.5.1 1.5-.7V8.8c0-3.6-2.4-6.3-6-6.3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1.1" fill="currentColor"/></symbol></svg>
+  <div class="announcement-bar"><span>NOOR DEAL</span><span>STYLE THAT SPEAKS FOR YOU</span></div>
+
+  <header class="site-header">
+    <a class="wordmark" href="#" aria-label="Noor Deal home">
+      <span class="wordmark-symbol">N</span>
+      <span>NOOR <b>DEAL</b><small>CURATED STYLE &amp; EVERYDAY LUXURY</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#new-arrivals">New arrivals</a><a href="#collections">Collections</a><a href="#featured">Featured</a>
+    </nav>
+    <div class="header-actions">
+      <button class="text-action" id="account-launcher" type="button">Seller account</button>
+      <button class="bag-button" id="cart-launcher" type="button" aria-label="Open cart">BAG <span id="cart-count">0</span></button>
+    </div>
+  </header>
+
+
+  <!-- Seller dashboard. Hidden until a seller has authenticated. -->
+  <main class="seller-dashboard" id="seller-dashboard" hidden>
+    <div class="dashboard-heading">
+      <div>
+        <p class="eyebrow">NOOR DEAL / SELLER SPACE</p>
+        <h1>Your store, <em>your way.</em></h1>
+        <p class="dashboard-muted">Manage your products and keep your collection up to date.</p>
+      </div>
+      <div class="dashboard-actions">
+        <button class="dashboard-secondary" id="dashboard-storefront" type="button">VIEW STOREFRONT ↗</button>
+        <button class="snap-action" id="dashboard-logout" type="button">SIGN OUT</button>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <nav class="dashboard-nav" aria-label="Seller dashboard">
+        <button type="button" data-dashboard-tab="overview" aria-current="page">Overview</button>
+        <button type="button" data-dashboard-tab="products">Products</button>
+        <button type="button" data-dashboard-tab="add-product">Add a product</button>
+        <button type="button" data-dashboard-tab="store-setup">Store setup</button>
+        <button type="button" data-dashboard-tab="orders">Orders</button>
+      </nav>
+
+      <div class="dashboard-content">
+        <section class="dashboard-view" id="dashboard-overview">
+          <div class="dashboard-stats">
+            <article class="dashboard-stat"><span>Total products</span><strong id="dashboard-product-count">—</strong></article>
+            <article class="dashboard-stat"><span>Units in stock</span><strong id="dashboard-stock-count">—</strong></article>
+            <article class="dashboard-stat"><span>Low stock items</span><strong id="dashboard-low-stock">—</strong></article>
+          </div>
+          <div class="dashboard-panel">
+            <p class="eyebrow">YOUR STORE AT A GLANCE</p>
+            <h2>Welcome to your seller space.</h2>
+            <p class="dashboard-muted">Your product catalogue is managed here. Add clear photos, accurate prices and available quantities so customers can browse the latest collection.</p>
+            <button class="snap-action" type="button" data-dashboard-tab="add-product">ADD YOUR FIRST PRODUCT ↗</button>
+          </div>
+        </section>
+
+        <section class="dashboard-view" id="dashboard-products" hidden>
+          <div class="dashboard-panel">
+            <p class="eyebrow">YOUR COLLECTION</p>
+            <h2>Manage products.</h2>
+            <p class="dashboard-muted">Review your items, update their details or remove products that are no longer available.</p>
+            <div class="dashboard-product-list" id="dashboard-product-list">
+              <p class="dashboard-muted">Your products will appear here after loading.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-view" id="dashboard-add-product" hidden>
+          <div class="dashboard-panel">
+            <p class="eyebrow">NOOR DEAL / PRODUCT DETAILS</p>
+            <h2 id="product-form-title">Add a product.</h2>
+            <p class="dashboard-muted">Keep it simple: tell customers what the item is, how much it costs and how many are available.</p>
+            <form class="dashboard-form" id="seller-product-form">
+              <div class="dashboard-field full">
+                <label for="seller-product-name">Product name</label>
+                <input id="seller-product-name" name="name" type="text" maxlength="160" required>
+              </div>
+              <div class="dashboard-field full">
+                <label for="seller-product-description">Description</label>
+                <textarea id="seller-product-description" name="description" maxlength="2000"></textarea>
+              </div>
+              <div class="dashboard-field">
+                <label for="seller-product-price">Price</label>
+                <input id="seller-product-price" name="price" type="number" min="0" step="0.01" required>
+              </div>
+              <div class="dashboard-field">
+                <label for="seller-product-quantity">Available quantity</label>
+                <input id="seller-product-quantity" name="quantity" type="number" min="0" step="1" required>
+              </div>
+              <div class="dashboard-field">
+                <label for="seller-product-sizes">Sizes</label>
+                <input id="seller-product-sizes" name="sizes" type="text" placeholder="e.g. 39, 40, 41">
+              </div>
+              <div class="dashboard-field">
+                <label for="seller-product-colors">Colours</label>
+                <input id="seller-product-colors" name="colors" type="text" placeholder="e.g. Black, White">
+              </div>
+              <div class="dashboard-field full">
+                <label for="seller-product-image">Product image</label>
+                <div class="dashboard-upload">
+                  <input id="seller-product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                  <p class="dashboard-muted">JPEG, PNG or WebP. Maximum file size: 5 MB.</p>
+                  <div id="seller-image-preview" class="dashboard-muted" aria-live="polite">No image selected.</div>
+                </div>
+              </div>
+              <div class="dashboard-form-actions">
+                <button class="snap-action" id="seller-product-submit" type="submit">SAVE PRODUCT ↗</button>
+                <button class="dashboard-secondary" id="seller-product-cancel" type="button">CANCEL</button>
+              </div>
+            </form>
+            <p class="dashboard-status" id="seller-product-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="dashboard-view" id="dashboard-store-setup" hidden>
+          <div class="dashboard-panel">
+            <p class="eyebrow">NOOR DEAL / STORE SETTINGS</p>
+            <h2>Configure your storefront.</h2>
+            <p class="dashboard-muted">Set your store name and unique URL slug so buyers can visit your curated collection.</p>
+            <form class="dashboard-form" id="store-setup-form">
+              <div class="dashboard-field">
+                <label for="setup-store-name">Store name</label>
+                <input id="setup-store-name" name="storeName" type="text" maxlength="120" placeholder="e.g. Noor Deal" required>
+              </div>
+              <div class="dashboard-field">
+                <label for="setup-store-slug">Store URL slug</label>
+                <input id="setup-store-slug" name="storeSlug" type="text" maxlength="80" placeholder="e.g. noor-deal" required>
+              </div>
+              <div class="dashboard-form-actions">
+                <button class="snap-action" id="store-setup-submit" type="submit">SAVE STOREFRONT ↗</button>
+                <a class="dashboard-secondary" id="view-live-store" href="#" target="_blank" hidden>VIEW LIVE STORE ↗</a>
+              </div>
+            </form>
+            <p class="dashboard-status" id="store-setup-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+        <section class="dashboard-view" id="dashboard-orders" hidden>
+          <div class="dashboard-panel">
+            <p class="eyebrow">NOOR DEAL / PAYMENTS</p>
+            <h2>How buyers pay you.</h2>
+            <p class="dashboard-muted">Buyers see this after placing an order. They pay you directly by Interac e-Transfer, and you mark the order as paid below.</p>
+            <form class="dashboard-form" id="payment-form">
+              <div class="dashboard-field">
+                <label for="pay-email">Interac e-Transfer email</label>
+                <input id="pay-email" type="email" maxlength="255" placeholder="payments@example.com">
+              </div>
+              <div class="dashboard-field">
+                <label for="pay-notes">Extra instructions (optional)</label>
+                <input id="pay-notes" type="text" maxlength="300" placeholder="e.g. Orders are shipped after payment">
+              </div>
+              <div class="dashboard-form-actions">
+                <button class="snap-action" type="submit">SAVE PAYMENT DETAILS ↗</button>
+              </div>
+            </form>
+            <p class="dashboard-status" id="payment-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="dashboard-panel" style="margin-top:18px">
+            <p class="eyebrow">ORDERS</p>
+            <h2>Your orders.</h2>
+            <div class="orders-list" id="orders-list"><p class="dashboard-muted">No orders yet.</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <main id="storefront-main">
+    <section class="hero-section">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> THE NOOR DEAL EDIT</p>
+        <h1>Make your<br><em>presence</em> felt.</h1>
+        <p class="hero-description">Sneakers, statement pieces and everyday essentials. Find the details that make the look yours.</p>
+        <a class="primary-button" href="#featured">EXPLORE THE COLLECTION <span>↗</span></a>
+        <div class="hero-note"><span class="note-line"></span> SELECTED WITH STYLE. MADE TO STAND OUT.</div>
+      </div>
+      <div class="hero-art" aria-label="Fashion campaign visual">
+        <div class="hero-art-frame">
+          <div class="art-topline"><span>ND / 001</span><span>THE STYLE ISSUE</span></div>
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-monogram">N<span>D</span></div>
+          <div class="art-caption"><strong>OWN<br>YOUR<br>LOOK.</strong><small>NOOR DEAL — EST. 2026</small></div>
+          <div class="art-bottomline"><span>FASHION</span><span>FOOTWEAR</span><span>ACCESSORIES</span></div>
+        </div>
+        <div class="vertical-label">CONFIDENCE IN EVERY DETAIL</div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Store highlights"><span>01 / PERSONAL STYLE</span><span>02 / CURATED FINDS</span><span>03 / DIRECT FROM NOOR DEAL</span></section>
+
+    <section class="collection-section" id="collections">
+      <div class="section-intro"><div><p class="eyebrow">DISCOVER YOUR NEXT FAVOURITE</p><h2>Shop the <em>edit.</em></h2></div><p>From everyday staples to the finishing touch.</p></div>
+      <div class="category-grid">
+        <a class="category-tile tile-sneakers" href="#featured"><span class="tile-number">01</span><span class="tile-title">Sneakers</span><span class="tile-arrow">↗</span></a>
+        <a class="category-tile tile-fashion" href="#featured"><span class="tile-number">02</span><span class="tile-title">Fashion</span><span class="tile-arrow">↗</span></a>
+        <a class="category-tile tile-fragrance" href="#featured"><span class="tile-number">03</span><span class="tile-title">Fragrance</span><span class="tile-arrow">↗</span></a>
+        <a class="category-tile tile-accessories" href="#featured"><span class="tile-number">04</span><span class="tile-title">Jewelry &amp; details</span><span class="tile-arrow">↗</span></a>
+      </div>
+      <div class="category-links"><span>ALSO EXPLORE</span><a href="#featured">Belts</a><a href="#featured">Chains</a><a href="#featured">Jewelry</a><a href="#featured">Accessories</a></div>
+    </section>
+
+    <section class="products-section" id="featured">
+      <div class="section-intro products-heading" id="new-arrivals">
+        <div><p class="eyebrow">THE LATEST FROM NOOR DEAL</p><h2>Featured <em>pieces.</em></h2></div>
+        <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search this store..." aria-label="Search products"></label>
+      </div>
+      <div class="product-grid" id="product-grid"><div class="empty-products"><span class="empty-mark">ND</span><p>THE COLLECTION IS BEING PREPARED</p><small>Products will appear here when the public catalogue is connected.</small></div></div>
+    </section>
+
+    <section class="brand-note"><p class="eyebrow">A NOTE FROM NOOR DEAL</p><h2>It's not just what you wear.<br><em>It's how you show up.</em></h2><p>Explore the collection and find the pieces that feel like you.</p></section>
+  </main>
+
+  <footer class="site-footer" id="storefront-footer"><a class="footer-wordmark" href="#">NOOR <b>DEAL</b></a><span>YOUR STYLE. YOUR STATEMENT.</span><a class="snap-contact" data-snap-link href="#" aria-label="Contact us on Snapchat" title="Contact us on Snapchat"><svg class="snap-icon" aria-hidden="true"><use href="#snap-ghost"/></svg></a><small>STORE POWERED BY SNAPSTORE</small></footer>
+
+  <!-- Seller login/register modal -->
+  <div class="modal-backdrop" id="account-modal" hidden aria-hidden="true">
+    <section class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <button class="modal-close" type="button" aria-label="Close" data-close-account>×</button>
+      <p class="eyebrow">NOOR DEAL SELLER ACCESS</p><h2 id="account-title">Seller <em>account.</em></h2>
+      <div class="snap-auth-switch"><button type="button" class="active" data-auth-tab="login">Login</button><button type="button" data-auth-tab="register">Create account</button></div>
+      <form id="auth-form">
+        <label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required>
+        <label for="auth-password">Password</label><div class="password-field"><input id="auth-password" name="password" type="password" autocomplete="current-password" required><button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A16.8 16.8 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+        <button class="primary-button account-submit" type="submit">LOGIN <span>↗</span></button>
+      </form>
+      <p id="account-status" class="snap-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- Shopping cart panel -->
+  <div class="snap-overlay" id="cart-modal" hidden aria-hidden="true">
+    <section class="snap-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <button class="snap-close" type="button" data-close-cart aria-label="Close cart">×</button>
+      <p class="eyebrow">YOUR SELECTION</p><h2 id="cart-title">Shopping bag.</h2>
+      <div class="snap-cart-list" id="cart-items"><p class="snap-empty">Your bag is empty.</p></div>
+      <div class="snap-cart-summary"><span>Subtotal</span><span id="subtotal">$0</span></div>
+      <p class="snap-note">Delivery fees and final order confirmation are arranged with Noor Deal.</p>
+      <button class="snap-action" id="checkout-button" type="button">CONTINUE TO ORDER</button>
+      <p class="snap-note" id="checkout-note">You pay the seller directly by Interac e-Transfer after placing your order.</p>
+    </section>
+  </div>
+
+
+  <!-- Order details modal -->
+  <div class="snap-overlay" id="order-modal" hidden aria-hidden="true">
+    <section class="snap-panel" role="dialog" aria-modal="true" aria-labelledby="order-title">
+      <button class="snap-close" type="button" data-close-order aria-label="Close">×</button>
+      <div id="order-form-view">
+        <p class="eyebrow">YOUR DETAILS</p><h2 id="order-title">Place your order.</h2>
+        <form class="order-form" id="order-form">
+          <label for="order-name">Full name</label>
+          <input id="order-name" maxlength="100" autocomplete="name" required>
+          <label for="order-phone">Phone number</label>
+          <input id="order-phone" type="tel" maxlength="30" autocomplete="tel" required>
+          <label for="order-address">Delivery address (or write PICKUP)</label>
+          <input id="order-address" maxlength="300" autocomplete="street-address" required>
+          <label for="order-note">Note (optional)</label>
+          <input id="order-note" maxlength="300">
+          <button class="snap-action" id="order-submit" type="submit">PLACE ORDER ↗</button>
+        </form>
+        <p class="snap-note" id="order-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="order-done-view" hidden>
+        <p class="eyebrow">ORDER PLACED</p><h2>Thank you.</h2>
+        <p class="order-code" id="order-code"></p>
+        <p class="snap-note" id="order-pay-text"></p>
+        <button class="snap-action" type="button" data-close-order>DONE</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Product details modal -->
+  <div class="snap-overlay" id="product-modal" hidden aria-hidden="true">
+    <section class="snap-panel" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+      <button class="snap-close" type="button" data-close-product aria-label="Close product details">×</button>
+      <div class="snap-detail-image" id="detail-image"></div>
+      <p class="eyebrow">NOOR DEAL / SELECTED PIECE</p><h2 id="detail-name">Product</h2>
+      <p id="detail-description" class="snap-note"></p><p id="detail-price"></p>
+      <p class="snap-note" id="detail-stock"></p>
+      <div id="detail-options"></div>
+      <button class="snap-action" id="detail-add" type="button">ADD TO BAG</button>
+      <a class="snap-ask" data-snap-link href="#"><svg class="snap-icon" aria-hidden="true"><use href="#snap-ghost"/></svg> ASK ON SNAPCHAT</a>
+    </section>
+  </div>
+
+  <a class="snap-float" id="snap-float" data-snap-link href="#" aria-label="Chat with us on Snapchat" title="Chat with us on Snapchat"><svg class="snap-icon" aria-hidden="true"><use href="#snap-ghost"/></svg></a>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+ <script src="/app.js" defer></script> 
+</body>
+</html>

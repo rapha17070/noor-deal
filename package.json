@@ -1,0 +1,21 @@
+{
+  "name": "afflilate-bot",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node omniroute-request.js",
+    "test-omni": "node omniroute-request.js",
+    "chat": "node deepseek-chat.js",
+    "talk": "node deepseek-chat-auto.js",
+    "automation": "node omniroute-automation.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "omniroute": "^3.8.49"
+  }
+}
