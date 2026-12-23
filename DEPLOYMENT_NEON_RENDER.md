@@ -35,20 +35,13 @@ This guide walks you through deploying **Noor Deal** to **Render** (Free Web Ser
    - Connect your GitHub repository.
 2. **Settings**:
    - **Name**: `noor-deal`
-   - **Runtime**: `Java`
-   - **Build Command**: 
-     ```bash
-     mvn clean package -DskipTests
-     ```
-   - **Start Command**: 
-     ```bash
-     mvn exec:java -Dexec.mainClass="com.saas.core.Application"
-     ```
+    - **Runtime**: `Docker` (the repository includes a Dockerfile)
+    - Leave the build and start commands empty; Render will build and start the Dockerfile.
    - **Instance Type**: **Free**
 
 3. **Environment Variables**:
    Add these under **Environment**:
-   - `PORT` = `8080`
+   - Do not set `PORT` manually; let Render provide it to the application.
    - `DB_URL` = `jdbc:postgresql://[YOUR_NEON_HOST]/[DB_NAME]?sslmode=require`
    - `DB_USER` = `[Your Neon DB User]`
    - `DB_PASSWORD` = `[Your Neon DB Password]`
