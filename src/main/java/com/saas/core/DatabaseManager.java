@@ -52,6 +52,7 @@ public class DatabaseManager {
 
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(dbUrl);
+            config.setDriverClassName("org.postgresql.Driver");
             config.setUsername(dbUser);
             config.setPassword(dbPassword);
             config.setMaximumPoolSize(3);
