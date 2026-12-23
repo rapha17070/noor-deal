@@ -17,9 +17,17 @@ public class DatabaseManager {
 
             Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
-            String dbUrl = dotenv.get("DB_URL", "jdbc:postgresql://localhost:5432/saas_db");
-            String dbUser = dotenv.get("DB_USER", "postgres");
-            String dbPassword = dotenv.get("DB_PASSWORD", "your_password_here");
+            String dbUrl = System.getenv("DB_URL");
+            if (dbUrl == null || dbUrl.isBlank()) dbUrl = dotenv.get("DB_URL");
+            if (dbUrl == null || dbUrl.isBlank()) dbUrl = "jdbc:postgresql://localhost:5432/saas_db";
+
+            String dbUser = System.getenv("DB_USER");
+            if (dbUser == null || dbUser.isBlank()) dbUser = dotenv.get("DB_USER");
+            if (dbUser == null || dbUser.isBlank()) dbUser = "postgres";
+
+            String dbPassword = System.getenv("DB_PASSWORD");
+            if (dbPassword == null || dbPassword.isBlank()) dbPassword = dotenv.get("DB_PASSWORD");
+            if (dbPassword == null || dbPassword.isBlank()) dbPassword = "your_password_here";
 
             // Accept the connection string exactly as Neon shows it (postgresql://user:password@host/db?sslmode=require).
             if (dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://")) {
