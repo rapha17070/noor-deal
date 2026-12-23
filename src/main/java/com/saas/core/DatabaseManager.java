@@ -86,6 +86,10 @@ public class DatabaseManager {
         try (Connection connection = dataSource.getConnection();
              var statement = connection.createStatement()) {
             statement.execute(sql);
+            statement.execute("ALTER TABLE reseller_accounts ADD COLUMN IF NOT EXISTS store_name VARCHAR(120)");
+            statement.execute("ALTER TABLE reseller_accounts ADD COLUMN IF NOT EXISTS store_slug VARCHAR(80)");
+            statement.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_reseller_accounts_store_slug "
+                    + "ON reseller_accounts (store_slug) WHERE store_slug IS NOT NULL");
         } catch (Exception e) {
             System.err.println("[RESELLER SCHEMA INITIALIZATION FAILED] " + e.getMessage());
         }
