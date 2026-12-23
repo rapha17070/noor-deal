@@ -66,6 +66,7 @@ public class DatabaseManager {
 
         } catch (Exception e) {
             System.err.println("? [CRITICAL DATABASE EMBARGO] -> Connection pool failure: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
