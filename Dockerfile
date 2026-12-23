@@ -6,4 +6,4 @@ COPY public ./public
 COPY uploads ./uploads
 EXPOSE 8080
 ENV PORT=8080
-CMD ["mvn", "-e", "exec:java", "-Dexec.mainClass=com.saas.core.Application"]
+CMD ["mvn", "compile", "exec:java", "-Dexec.mainClass=com.saas.core.Application"]
